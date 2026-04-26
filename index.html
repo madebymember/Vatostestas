@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Požiūrio vertinimo testas</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        .question-block {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        .options label {
+            display: block;
+            margin-bottom: 8px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+        .options label:hover {
+            background: #f0f8ff;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        #result {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 5px;
+            font-size: 1.1em;
+            text-align: center;
+        }
+        .pro-regime { background-color: #ffcccb; color: #a30000; border: 1px solid #a30000; }
+        .pro-western { background-color: #d4edda; color: #155724; border: 1px solid #155724; }
+        .neutral { background-color: #fff3cd; color: #856404; border: 1px solid #856404; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Politinio požiūrio ir istorinės atminties testas</h1>
+    <p style="text-align: center; margin-bottom: 30px;">Atsakykite į žemiau pateiktus 10 klausimų, kad sužinotumėte savo pažiūrų tendencijas.</p>
+
+    <form id="quizForm">
+        </form>
+
+    <button type="button" onclick="calculateResult()">Pateikti atsakymus ir gauti rezultatą</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "1. Kaip vertinate Sovietų Sąjungos žlugimą 1991 metais?",
+            options: [
+                { text: "Tai buvo viena didžiausių XX amžiaus geopolitinių katastrofų.", value: "A" },
+                { text: "Tai buvo natūralus ir neišvengiamas procesas, atnešęs laisvę daugeliui tautų.", value: "B" },
+                { text: "Tai buvo sudėtingas įvykis, turėjęs ir teigiamų, ir neigiamų pasekmių.", value: "C" }
+            ]
+        },
+        {
+            q: "2. Koks jūsų požiūris į dabartinę Rusijos vadovybę (V. Putiną) ir jos vykdomą užsienio politiką?",
+            options: [
+                { text: "V. Putinas gina nacionalinius Rusijos interesus, atkuria šalies didybę ir priešinasi Vakarų hegemonijai.", value: "A" },
+                { text: "Tai agresyvus, autoritarinis režimas, pažeidžiantis tarptautinę teisę ir keliantis grėsmę kaimyninėms valstybėms.", value: "B" },
+                { text: "Nesidomiu politika / manau, kad tiesos nėra nei vienoje pusėje.", value: "C" }
+            ]
+        },
+        {
+            q: "3. Ką manote apie gyvenimo kokybę ir visuomenę Sovietų Sąjungoje, lyginant su dabartimi?",
+            options: [
+                { text: "Tuomet buvo daugiau stabilumo, garantuotas darbas, nemokama medicina, o žmonės buvo nuoširdesni.", value: "A" },
+                { text: "Nors buvo socialinių garantijų, trūko laisvės, vyravo cenzūra, represijos ir deficitas. Šiandiena geresnė.", value: "B" },
+                { text: "Kiekvienas laikmetis turi savo privalumų ir trūkumų, sunku lyginti.", value: "C" }
+            ]
+        },
+        {
+            q: "4. Kaip vertinate NATO plėtrą ir Vakarų valstybių politiką Rytų Europoje?",
+            options: [
+                { text: "Tai yra tiesioginė grėsmė ir provokacija prieš Rusiją, kuri verčia ją gintis.", value: "A" },
+                { text: "Tai yra suverenių valstybių teisėtas pasirinkimas užtikrinti savo saugumą.", value: "B" },
+                { text: "Dėl kylančios įtampos kaltos abi pusės vienodai.", value: "C" }
+            ]
+        },
+        {
+            q: "5. Kuriais informacijos šaltiniais labiausiai pasitikite ieškodami žinių apie tarptautinius konfliktus?",
+            options: [
+                { text: "Oficialiais Rusijos valstybiniais kanalais ir rusiška žiniasklaida, nes Vakarų yra šališka.", value: "A" },
+                { text: "Nepriklausoma Vakarų, vietine žiniasklaida bei tarptautinėmis naujienų agentūromis.", value: "B" },
+                { text: "Alternatyviais interneto šaltiniais, nes nepasitikiu jokiais oficialiais kanalais.", value: "C" }
+            ]
+        },
+        {
+            q: "6. Koks jūsų požiūris į tokius istorinius veikėjus kaip Josifas Stalinas?",
+            options: [
+                { text: "Nepaisant klaidų, jis buvo stiprus lyderis, laimėjęs karą ir pavertęs šalį galinga valstybe.", value: "A" },
+                { text: "Jis buvo žiaurus tironas, atsakingas už masines represijas, trėmimus ir milijonų mirtis.", value: "B" },
+                { text: "Tai praeities istorija, kurios nereikėtų teisti pagal šiuolaikinius standartus.", value: "C" }
+            ]
+        },
+        {
+            q: "7. Kaip vertinate Rusijos karinius veiksmus Ukrainoje?",
+            options: [
+                { text: "Tai būtina operacija siekiant apsaugoti rusiškai kalbančiuosius ir užtikrinti Rusijos saugumą.", value: "A" },
+                { text: "Tai yra neišprovokuota karinė agresija ir suverenios valstybės teritorijos okupacija.", value: "B" },
+                { text: "Tai sudėtingas konfliktas, dėl kurio atsakomybę turi prisiimti abi pusės.", value: "C" }
+            ]
+        },
+        {
+            q: "8. Ką manote apie sovietinių paminklų nukėlimą Rytų Europoje ir Baltijos šalyse?",
+            options: [
+                { text: "Tai istorijos perrašymas, rusofobija ir nepagarba kariams išvaduotojams.", value: "A" },
+                { text: "Tai teisingas ir būtinas žingsnis atsikratant totalitarizmo ir okupacijos simbolių.", value: "B" },
+                { text: "Man tai nesvarbu, paminklai manęs nedomina / tai tik politiniai žaidimai.", value: "C" }
+            ]
+        },
+        {
+            q: "9. Koks jūsų požiūris į Vakarų žmogaus teisių standartus lyginant su Rusijos ginamomis „tradicinėmis vertybėmis“?",
+            options: [
+                { text: "Vakarų vertybės griauna šeimą ir visuomenę, o Rusija teisingai gina tikrąsias tradicijas.", value: "A" },
+                { text: "Žmogaus teisės, žodžio laisvė ir lygiateisiškumas yra universalios vertybės.", value: "B" },
+                { text: "Kiekviena šalis turi savo kultūrą, todėl neįmanoma pasakyti, kas yra absoliučiai teisus.", value: "C" }
+            ]
+        },
+        {
+            q: "10. Kaip vertinate Rusijos (ir Sovietų Sąjungos) istorinį vaidmenį kaimyninių šalių atžvilgiu?",
+            options: [
+                { text: "Rusija į kaimynines šalis atnešė pramonę, kultūrą ir užtikrino jų saugumą.", value: "A" },
+                { text: "Tai buvo imperinė politika, paremta prievartine aneksija ir represijomis.", value: "B" },
+                { text: "Tai praeitis, kurią istoriškai sunku vertinti, nereikėtų to sieti su dabartimi.", value: "C" }
+            ]
+        }
+    ];
+
+    const form = document.getElementById('quizForm');
+
+    // Generuojame HTML klausimams
+    questions.forEach((qObj, index) => {
+        let questionHTML = `<div class="question-block">
+            <div class="question-text">${qObj.q}</div>
+            <div class="options">`;
+        
+        qObj.options.forEach((opt, optIndex) => {
+            questionHTML += `
+                <label>
+                    <input type="radio" name="q${index}" value="${opt.value}">
+                    ${opt.text}
+                </label>`;
+        });
+
+        questionHTML += `</div></div>`;
+        form.innerHTML += questionHTML;
+    });
+
+    function calculateResult() {
+        let counts = { A: 0, B: 0, C: 0 };
+        let answered = 0;
+
+        questions.forEach((_, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            if (selected) {
+                counts[selected.value]++;
+                answered++;
+            }
+        });
+
+        if (answered < questions.length) {
+            alert("Prašome atsakyti į visus klausimus!");
+            return;
+        }
+
+        const resultDiv = document.getElementById('result');
+        resultDiv.style.display = 'block';
+        resultDiv.className = ''; // Išvalom senas klases
+
+        let maxVal = Math.max(counts.A, counts.B, counts.C);
+        
+        if (counts.A === maxVal) {
+            resultDiv.classList.add('pro-regime');
+            resultDiv.innerHTML = "<strong>Rezultatas:</strong> Jūsų atsakymai rodo stiprų polinkį į Sovietų Sąjungos nostalgiją ir paramą V. Putino režimo naratyvams bei vykdomai politikai.";
+        } else if (counts.B === maxVal) {
+            resultDiv.classList.add('pro-western');
+            resultDiv.innerHTML = "<strong>Rezultatas:</strong> Jūsų pažiūros yra aiškiai provakarietiškos, demokratiškos. Jūs kritiškai vertinate tiek sovietinę praeitį, tiek dabartinį Rusijos režimą ir jo politiką.";
+        } else {
+            resultDiv.classList.add('neutral');
+            resultDiv.innerHTML = "<strong>Rezultatas:</strong> Jūsų atsakymai rodo apolitiškumą, skepticizmą abiejų pusių atžvilgiu arba nenorą užimti griežtos pozicijos geopolitiniais klausimais.";
+        }
+    }
+</script>
+
+</body>
+</html>
+
